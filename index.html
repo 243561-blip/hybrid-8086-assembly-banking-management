@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Apex Horizon Banking Systems</title>
+    <style>
+        body {
+            background-color: #0f172a;
+            color: #f8fafc;
+            font-family: 'Segoe UI', Arial, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 0;
+        }
+        .container {
+            width: 100%;
+            max-width: 480px;
+            padding: 20px;
+        }
+        .balance-card {
+            background: linear-gradient(135deg, #2563eb, #1d4ed8);
+            padding: 25px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 25px;
+            box-shadow: 0 10px 25px -5px rgba(29, 78, 216, 0.4);
+        }
+        .balance-card p { margin: 0; font-size: 13px; opacity: 0.8; text-transform: uppercase; letter-spacing: 1px; }
+        .balance-card h2 { margin: 10px 0 5px 0; font-size: 38px; font-weight: 700; }
+        .balance-card span { font-size: 14px; opacity: 0.9; display: block; margin-top: 5px; }
+        .card {
+            background-color: #1e293b;
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid #334155;
+            margin-bottom: 20px;
+        }
+        .card h3 { margin-top: 0; margin-bottom: 18px; font-size: 18px; color: #cbd5e1; border-bottom: 1px solid #334155; padding-bottom: 8px;}
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-size: 13px; color: #94a3b8; margin-bottom: 6px; }
+        input {
+            width: 100%;
+            padding: 12px;
+            box-sizing: border-box;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background-color: #0f172a;
+            color: #fff;
+            font-size: 15px;
+            outline: none;
+        }
+        button {
+            width: 100%;
+            padding: 13px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 5px;
+        }
+        .btn-primary { background-color: #4f46e5; color: white; }
+        .btn-success { background-color: #16a34a; color: white; }
+        .btn-danger { background-color: #dc2626; color: white; }
+        .btn-secondary { background-color: #475569; color: white; margin-top: 10px; }
+        button:hover { opacity: 0.9; transform: translateY(-1px); }
+        .btn-group { display: flex; gap: 10px; }
+        #status-msg { margin-top: 15px; font-size: 14px; text-align: center; font-weight: 500; padding: 10px; border-radius: 8px; display: none; }
+        .bg-success { background-color: rgba(22, 163, 74, 0.2); color: #4ade80; border: 1px solid #16a34a; display: block !important; }
+        .bg-danger { background-color: rgba(220, 38, 38, 0.2); color: #f87171; border: 1px solid #dc2626; display: block !important; }
+        .hidden { display: none !important; }
+        .switch-link { color: #60a5fa; text-align: center; display: block; margin-top: 15px; cursor: pointer; font-size: 14px; }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        
+        <div id="register-view" class="card">
+            <h3>Create Real Bank Account</h3>
+            <div class="input-group">
+                <label>Full Name</label>
+                <input type="text" id="reg-name" placeholder="John Doe">
+            </div>
+            <div class="input-group">
+                <label>Email Address</label>
+                <input type="email" id="reg-email" placeholder="john@example.com">
+            </div>
+            <div class="input-group">
+                <label>Password</label>
+                <input type="password" id="reg-pass" placeholder="••••••••">
+            </div>
+            <div class="input-group">
+                <label>Set 4-Digit Security PIN (For Deposits/Withdrawals)</label>
+                <input type="number" id="reg-pin" placeholder="1234" oninput="if(this.value.length>4) this.value=this.value.slice(0,4);">
+            </div>
+            <button class="btn-primary" onclick="registerUser()">Register Account</button>
+            <span class="switch-link" onclick="switchView('login')">Already have an account? Login here</span>
+        </div>
+
+        <div id="login-view" class="card hidden">
+            <h3>Secure Account Portal Login</h3>
+            <div class="input-group">
+                <label>Issued Bank Account Number</label>
+                <input type="number" id="login-acc" placeholder="Enter 8-digit number">
+            </div>
+            <div class="input-group">
+                <label>Security Code PIN</label>
+                <input type="password" id="login-pin" placeholder="••••">
+            </div>
+            <button class="btn-success" onclick="loginUser()">Verify & Enter Dashboard</button>
+            <span class="switch-link" onclick="switchView('register')">Need a new account? Register here</span>
+        </div>
+
+        <div id="dashboard-view" class="hidden">
+            <div class="balance-card">
+                <p id="user-welcome">Welcome, Customer</p>
+                <span id="acc-number-display">Account #: 00000000</span>
+                <h2 id="balance-display">$0</h2>
+                <span>Available Balance</span>
+            </div>
+
+            <div class="card">
+                <h3>Perform Secure Transaction</h3>
+                <div class="input-group">
+                    <label>Transaction Amount ($)</label>
+                    <input type="number" id="amount-input" placeholder="0.00" min="1">
+                </div>
+                <div class="input-group">
+                    <label>Confirm Identity: Enter Security PIN</label>
+                    <input type="password" id="tx-pin" placeholder="••••">
+                </div>
+                <div class="btn-group">
+                    <button class="btn-success" onclick="handleTransaction('deposit')">Deposit</button>
+                    <button class="btn-danger" onclick="handleTransaction('withdraw')">Withdraw</button>
+                </div>
+                <button class="btn-secondary" onclick="logoutUser()">Secure Sign Out</button>
+            </div>
+        </div>
+
+        <div id="status-msg"></div>
+    </div>
+
+    <script>
+        function showStatus(text, isError = false) {
+            const statusEl = document.getElementById('status-msg');
+            statusEl.innerText = text;
+            statusEl.className = isError ? 'bg-danger' : 'bg-success';
+        }
+
+        function switchView(viewName) {
+            document.getElementById('register-view').classList.add('hidden');
+            document.getElementById('login-view').classList.add('hidden');
+            document.getElementById('dashboard-view').classList.add('hidden');
+            document.getElementById('status-msg').style.display = 'none';
+
+            if (viewName === 'register') document.getElementById('register-view').classList.remove('hidden');
+            if (viewName === 'login') document.getElementById('login-view').classList.remove('hidden');
+            if (viewName === 'dashboard') document.getElementById('dashboard-view').classList.remove('hidden');
+        }
+
+        async function registerUser() {
+            const name = document.getElementById('reg-name').value;
+            const email = document.getElementById('reg-email').value;
+            const password = document.getElementById('reg-pass').value;
+            const pin = document.getElementById('reg-pin').value;
+
+            if (!name || !email || !password || !pin) {
+                return showStatus("Please complete all registration fields form parameters.", true);
+            }
+
+            try {
+                const response = await fetch('/api/bank/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ name, email, password, pin })
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    showStatus(`Success! Account Created. YOUR TRANSACTION AC #: ${data.accountNumber} (Save this number to login!)`);
+                    document.getElementById('login-acc').value = data.accountNumber;
+                    setTimeout(() => switchView('login'), 5000);
+                } else {
+                    showStatus(data.status, true);
+                }
+            } catch (err) {
+                showStatus("Connection error to server infrastructure context.", true);
+            }
+        }
+
+        async function loginUser() {
+            const accountNumber = document.getElementById('login-acc').value;
+            const pin = document.getElementById('login-pin').value;
+
+            try {
+                const response = await fetch('/api/bank/login', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ accountNumber, pin })
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    document.getElementById('user-welcome').innerText = `Welcome, ${data.user.name}`;
+                    document.getElementById('acc-number-display').innerText = `Account ID Token #: ${data.user.accountNumber}`;
+                    document.getElementById('balance-display').innerText = `$${data.user.balance}`;
+                    showStatus("Authenticated. Loading secure environment workspace...");
+                    setTimeout(() => switchView('dashboard'), 1000);
+                } else {
+                    showStatus(data.status, true);
+                }
+            } catch (err) {
+                showStatus("Login pipeline server mapping broken.", true);
+            }
+        }
+
+        async function handleTransaction(type) {
+            const amount = document.getElementById('amount-input').value;
+            const pin = document.getElementById('tx-pin').value;
+
+            if (!amount || !pin) {
+                return showStatus("Authorization rejected: Amount and execution secure PIN verification required.", true);
+            }
+
+            try {
+                const response = await fetch('/api/bank/transaction', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ choice: type, amount, pin })
+                });
+                const data = await response.json();
+
+                if (response.ok) {
+                    document.getElementById('balance-display').innerText = `$${data.balance}`;
+                    showStatus(data.status);
+                    document.getElementById('amount-input').value = '';
+                    document.getElementById('tx-pin').value = '';
+                } else {
+                    showStatus(data.status, true);
+                }
+            } catch (err) {
+                showStatus("Transaction routing failure processing packet records.", true);
+            }
+        }
+
+        async function logoutUser() {
+            await fetch('/api/bank/logout', { method: 'POST' });
+            document.getElementById('login-pin').value = '';
+            showStatus("Secure logout initialized framework complete.");
+            switchView('login');
+        }
+    </script>
+</body>
+</html>
